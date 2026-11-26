@@ -1,0 +1,46 @@
+@startuml usecase
+!include style.iuml
+title Figure 1 - Use case diagram: Urban Wildlife Rescue Coordination System
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Reporter\n(public / staff)" as R
+actor "Rescue\nCoordinator" as C
+actor "Rescue Team" as T
+
+rectangle "Urban Wildlife Rescue Coordination System" {
+  usecase "UC1\nReport Incident" as UC1
+  usecase "UC2\nValidate Input" as UC2
+  usecase "UC3\nAssess Incident Priority" as UC3
+  usecase "UC4\nView Incident" as UC4
+  usecase "UC5\nRegister Rescue Team" as UC5
+  usecase "UC6\nSearch Available Teams" as UC6
+  usecase "UC7\nAssign Rescue Team" as UC7
+  usecase "UC8\nCheck Team Suitability" as UC8
+  usecase "UC9\nKeep Incident Pending" as UC9
+  usecase "UC10\nUpdate Incident Status" as UC10
+  usecase "UC11\nProcess Pending Incidents\n(concurrent)" as UC11
+  usecase "UC12\nGenerate Rescue Report" as UC12
+  usecase "UC13\nLoad / Save CSV Data" as UC13
+}
+
+R -- UC1
+R -- UC4
+C -- UC4
+C -- UC5
+C -- UC6
+C -- UC7
+C -- UC10
+C -- UC11
+C -- UC12
+C -- UC13
+UC10 -- T
+
+UC1 ..> UC2 : <<include>>
+UC1 ..> UC3 : <<include>>
+UC5 ..> UC2 : <<include>>
+UC7 ..> UC8 : <<include>>
+UC11 ..> UC6 : <<include>>
+UC11 ..> UC7 : <<include>>
+UC9 .u.> UC7 : <<extend>>\n{no suitable team}
+@enduml

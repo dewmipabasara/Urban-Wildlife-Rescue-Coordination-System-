@@ -1,0 +1,235 @@
+@startuml class_diagram
+!include style.iuml
+title Figure 9 - Class diagram: Urban Wildlife Rescue Coordination System
+skinparam classAttributeIconSize 0
+set separator none
+left to right direction
+skinparam ranksep 70
+skinparam nodesep 40
+hide empty members
+
+package "ui" {
+  class ConsoleUI {
+    - in : BufferedReader
+    - out : PrintStream
+    + run() : void
+    - reportIncident() : void
+    - assignTeam() : void
+    - askValid(prompt, check) : String
+  }
+  class SampleReports <<utility>> {
+    + {static} build(n, withErrors) : List<IncidentReport>
+  }
+}
+
+package "service" {
+  class IncidentManager {
+    - incidents : Map<String, RescueIncident>
+    - teams : Map<String, RescueTeam>
+    - idSequence : AtomicInteger
+    + loadData() : LoadSummary
+    + reportIncident(report) : RescueIncident
+    + reportConcurrently(reports, threads) : List<ReportOutcome>
+    + registerTeam(team) : void
+    + findSuitableTeams(incidentId) : List<TeamMatch>
+    + assignTeam(incidentId, teamId, coordinator) : void
+    + updateStatus(incidentId, status) : void
+    + autoAssignPending(coordinator) : List<AssignmentOutcome>
+    + generateReport() : Path
+  }
+  interface PriorityStrategy {
+    + calculateScore(incident) : int
+  }
+  class WeightedPriorityStrategy {
+    + calculateScore(incident) : int
+    + {static} environmentalRisk(location) : int
+  }
+  class PriorityCalculator {
+    + assess(incident) : Priority
+    + assessAll(incidents, threads) : List<PriorityAssessment>
+  }
+  class TeamMatcher {
+    + findSuitableTeams(incident, teams) : List<TeamMatch>
+    + verifyAssignable(incident, team) : void
+    + explainUnsuitable(incident, team) : List<String>
+    + searchForIncidents(incidents, teams, threads) : Map
+  }
+  class TeamMatch {
+    - score : double
+    + compareTo(other) : int
+  }
+  class ReportGenerator {
+    + generate(incidents, teams, time) : String
+  }
+  class IncidentReport <<record>> {
+    animalType, species, condition,
+    location, animalCount, immediateDanger,
+    specialRequirements, reporterName,
+    reporterContact, staffReporter
+  }
+}
+
+package "io" {
+  class FileManager {
+    - dataDir : Path
+    - writeLock : Object
+    + loadIncidents() : LoadResult<RescueIncident>
+    + loadTeams() : LoadResult<RescueTeam>
+    + saveIncidents(incidents) : void
+    + saveTeams(teams) : void
+    + writeReport(text) : Path
+  }
+  class LoadResult<T> {
+    - items : List<T>
+    - errors : List<String>
+    + hasErrors() : boolean
+  }
+}
+
+package "model" {
+  abstract class Person {
+    - name : String
+    - contact : String
+    + {abstract} getRoleDescription() : String
+  }
+  class Reporter {
+    - staff : boolean
+  }
+  class TeamMember {
+    - role : String
+  }
+  class RescueCoordinator
+
+  abstract class Animal {
+    - species : String
+    + {abstract} getType() : AnimalType
+    + {abstract} vulnerabilityBonus() : int
+    + {abstract} baseRequiredSkills() : Set<RescueSkill>
+    + {abstract} standardEquipment() : Set<Equipment>
+  }
+  class Bird
+  class Reptile
+  class Mammal
+  class Amphibian
+  class AnimalFactory <<factory>> {
+    + {static} create(type, species) : Animal
+  }
+
+  class RescueIncident {
+    - incidentId : String
+    - location : String
+    - animalCount : int
+    - immediateDanger : boolean
+    - priorityScore : int
+    - assignedTeamId : String
+    - reportedAt : LocalDateTime
+    + applyPriority(score) : void
+    + assignTo(teamId, coordinator) : void
+    + changeStatus(next) : void
+    + getRequiredEquipment() : Set<Equipment>
+    + getRequiredSkills() : Set<RescueSkill>
+  }
+  class RescueTeam {
+    - teamId : String
+    - maxSimultaneousIncidents : int
+    - activeIncidentIds : Set<String>
+    + canHandle(type) : boolean
+    + canAccept() : boolean
+    + assignIncident(id) : void
+    + releaseIncident(id) : void
+    + missingSkills(required) : Set
+    + missingEquipment(required) : Set
+  }
+  class Equipment {
+    - name : String
+    + {static} of(name) : Equipment
+    + impliedSkill() : RescueSkill
+  }
+  enum AnimalType {
+    BIRD
+    REPTILE
+    MAMMAL
+    AMPHIBIAN
+  }
+  enum Condition {
+    INJURED
+    TRAPPED
+    DISPLACED
+    ABANDONED
+  }
+  enum Priority {
+    CRITICAL
+    HIGH
+    MEDIUM
+    LOW
+  }
+  enum IncidentStatus {
+    PENDING_ASSIGNMENT
+    ASSIGNED
+    IN_PROGRESS
+    COMPLETED
+    CANCELLED
+  }
+  enum TeamStatus {
+    AVAILABLE
+    ASSIGNED
+    UNAVAILABLE
+  }
+  enum RescueSkill {
+    CLIMBING
+    TRAUMA_FIRST_AID
+    ENTRAPMENT_RELEASE
+    NEONATAL_CARE
+    WATER_RESCUE
+    SPECIALIST_HANDLING
+    ROAD_RECOVERY
+  }
+}
+
+package "exception" {
+  class RescueException <<checked>>
+  class "Invalid* / Missing* /\nTeam* / Duplicate* /\nFileOperation / InvalidCsvData\n(14 subclasses)" as ExSub
+}
+
+' ---------- generalisation
+Person <|-- Reporter
+Person <|-- TeamMember
+Person <|-- RescueCoordinator
+Animal <|-- Bird
+Animal <|-- Reptile
+Animal <|-- Mammal
+Animal <|-- Amphibian
+PriorityStrategy <|.. WeightedPriorityStrategy
+RescueException <|-- ExSub
+
+' ---------- model associations
+RescueIncident *-- "1" Animal : involves >
+RescueIncident o-- "1" Reporter : reported by >
+RescueIncident o-- "0..*" Equipment : special requirements >
+RescueIncident --> Condition
+RescueIncident --> Priority
+RescueIncident --> IncidentStatus
+RescueTeam *-- "1..*" TeamMember : members >
+RescueTeam o-- "0..*" Equipment : owns >
+RescueTeam --> "1..*" AnimalType : handles
+RescueTeam --> "0..*" RescueSkill : skills
+RescueTeam --> TeamStatus
+RescueIncident "0..*" -- "0..1" RescueTeam : assigned to >
+AnimalFactory ..> Animal : <<creates>>
+
+' ---------- service layer
+IncidentManager "1" o-- "0..*" RescueIncident : manages
+IncidentManager "1" o-- "0..*" RescueTeam : manages
+IncidentManager --> PriorityCalculator
+IncidentManager --> TeamMatcher
+IncidentManager --> FileManager
+IncidentManager --> ReportGenerator
+IncidentManager ..> AnimalFactory : <<uses>>
+IncidentManager ..> IncidentReport : <<uses>>
+PriorityCalculator --> "1" PriorityStrategy
+TeamMatcher ..> TeamMatch : <<creates>>
+TeamMatch --> "1" RescueTeam
+FileManager ..> LoadResult : <<creates>>
+ConsoleUI --> "1" IncidentManager
+ConsoleUI --> RescueCoordinator : signed in as
+@enduml

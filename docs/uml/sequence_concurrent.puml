@@ -1,0 +1,48 @@
+@startuml sequence_concurrent
+!include style.iuml
+title Figure 8 - Sequence diagram: concurrent processing of pending incidents (UC11)
+skinparam sequenceMessageAlign left
+actor "Rescue\nCoordinator" as Co
+participant ":ConsoleUI" as UI
+participant ":IncidentManager" as IM
+participant ":TeamMatcher" as TM
+participant "pool :ExecutorService" as EX
+participant "worker threads\n(1..4)" as W
+participant ":RescueTeam" as RT
+participant ":FileManager" as FM
+
+Co -> UI : "Process all pending incidents"
+UI -> IM : searchPendingConcurrently()
+IM -> IM : getPendingIncidents() (Critical first)
+IM -> TM : searchForIncidents(pending, teams, 4)
+TM -> EX : newFixedThreadPool(4)
+par one task per pending incident
+  TM -> EX : submit(search incident 1)
+  EX -> W : run
+  W -> TM : findSuitableTeams(incident 1, teams)
+else
+  TM -> EX : submit(search incident n)
+  EX -> W : run
+  W -> TM : findSuitableTeams(incident n, teams)
+end
+TM -> W : Future.get() for each task, in priority order
+TM -> EX : shutdownNow()
+TM --> IM : Map<incidentId, ranked matches>
+IM --> UI : candidates
+UI --> Co : candidate teams per incident
+Co -> UI : confirm
+UI -> IM : autoAssignPending(coordinator)
+loop each incident, most urgent first (sequential)
+  loop each candidate team until one succeeds
+    IM -> RT : assignIncident(id) [synchronized]
+    alt slot taken meanwhile
+      RT --> IM : throw TeamUnavailableException (try next)
+    else assigned
+      RT --> IM : ok
+    end
+  end
+end
+IM -> FM : saveIncidents(), saveTeams()
+IM --> UI : List<AssignmentOutcome>
+UI --> Co : outcome per incident
+@enduml

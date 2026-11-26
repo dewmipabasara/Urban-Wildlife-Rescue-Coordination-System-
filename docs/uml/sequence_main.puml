@@ -1,0 +1,75 @@
+@startuml sequence_main
+!include style.iuml
+title Figure 6 - Sequence diagram: Report Incident > Assess Priority > Find Suitable Team > Assign Team
+skinparam sequenceMessageAlign left
+autonumber "<b>0"
+actor "Rescue\nCoordinator" as Co
+participant ":ConsoleUI" as UI
+participant ":IncidentManager" as IM
+participant "AnimalFactory" as AF
+participant ":RescueIncident" as RI
+participant ":PriorityCalculator" as PC
+participant ":WeightedPriority\nStrategy" as WS
+participant ":FileManager" as FM
+participant ":TeamMatcher" as TM
+participant ":RescueTeam" as RT
+
+Co -> UI : enter report details
+loop until every field is valid
+  UI -> UI : askValid(InputValidator)
+  opt invalid value
+    UI --> Co : "Invalid: ..." (RescueException message)
+  end
+end
+UI -> IM : reportIncident(IncidentReport)
+activate IM
+IM -> AF : create(type, species)
+AF --> IM : Bird / Reptile / Mammal / Amphibian
+IM -> RI ** : new RescueIncident(nextId(), animal, ...)
+IM -> PC : assess(incident)
+activate PC
+PC -> WS : calculateScore(incident)
+WS --> PC : score (0-100)
+PC -> RI : applyPriority(score)
+PC --> IM : Priority
+deactivate PC
+IM -> IM : addIncident(incident)
+IM -> FM : saveIncidents(incidents)
+alt save fails
+  FM --> IM : throw FileOperationException
+  IM --> UI : exception
+  UI --> Co : "ERROR: could not save ..."
+else saved
+  FM --> IM : ok
+  IM --> UI : RescueIncident
+end
+deactivate IM
+UI --> Co : ID, priority, status
+UI -> IM : findSuitableTeams(incidentId)
+activate IM
+IM -> TM : findSuitableTeams(incident, teams)
+loop for each team
+  TM -> RT : canAccept()
+  TM -> RT : canHandle(animalType)
+  TM -> RT : missingSkills(required)
+  TM -> RT : missingEquipment(required)
+end
+TM --> IM : ranked List<TeamMatch>
+IM --> UI : matches
+deactivate IM
+alt at least one suitable team
+  UI --> Co : ranked suitable teams
+  Co -> UI : confirm assignment
+  UI -> IM : assignTeam(incidentId, teamId, coordinator)
+  activate IM
+  IM -> TM : verifyAssignable(incident, team)
+  IM -> RT : assignIncident(incidentId)
+  IM -> RI : assignTo(teamId, coordinatorName)
+  IM -> FM : saveIncidents() / saveTeams()
+  IM --> UI : done
+  deactivate IM
+  UI --> Co : "Team assigned"
+else no suitable team
+  UI --> Co : "Incident stays in Pending Assignment"
+end
+@enduml

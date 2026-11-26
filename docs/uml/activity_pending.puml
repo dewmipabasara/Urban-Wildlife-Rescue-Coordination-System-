@@ -1,0 +1,39 @@
+@startuml activity_pending
+!include style.iuml
+title Figure 4 - Activity diagram: Process Pending Incidents concurrently (UC11)
+|Coordinator|
+start
+:Choose "Process all pending incidents";
+|System|
+:Collect Pending Assignment incidents,\nmost urgent first;
+if (Any pending incidents?) then (no)
+  :Show "no incidents pending";
+  stop
+endif
+:Create thread pool;
+fork
+  :Search suitable teams\nfor incident 1;
+fork again
+  :Search suitable teams\nfor incident 2;
+fork again
+  :Search suitable teams\nfor incident n;
+end fork
+:Collect results in priority order;
+:Display candidate teams per incident;
+|Coordinator|
+if (Confirm assignment?) then (no)
+  stop
+endif
+|System|
+repeat
+  :Take next incident (Critical first);
+  if (Any candidate team with free capacity?) then (yes)
+    :Assign best such team\n(atomic slot reservation);
+  else (no)
+    :Leave incident Pending Assignment;
+  endif
+repeat while (More incidents?) is (yes) not (no)
+:Save incidents.csv and teams.csv;
+:Show outcome per incident;
+stop
+@enduml

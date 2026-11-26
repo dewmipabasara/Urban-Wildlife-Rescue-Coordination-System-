@@ -1,0 +1,40 @@
+@startuml activity_load
+!include style.iuml
+title Figure 5 - Activity diagram: Load CSV data at start-up (UC13) with error flows
+start
+:Open teams.csv;
+if (File readable?) then (no)
+  :FileOperationException\n"File not found / cannot read";
+  :Show message and exit;
+  stop
+endif
+if (Header row correct?) then (no)
+  :InvalidCsvDataException\n(empty file or unexpected header);
+  :Show message and exit;
+  stop
+endif
+repeat
+  :Read next row;
+  if (Right number of columns,\nvalid category, skill, number,\nunique team ID?) then (yes)
+    :Add RescueTeam;
+  else (no)
+    :Skip row, record warning\nwith line number and reason;
+  endif
+repeat while (More rows?) is (yes) not (no)
+:Open incidents.csv (missing file = no incidents);
+repeat
+  :Read next row;
+  if (Valid animal type, location, priority,\nstatus, date and unique incident ID?) then (yes)
+    :Add RescueIncident;
+    if (Assigned to an existing team with capacity?) then (no)
+      :Return incident to Pending Assignment\nand record warning;
+    else (yes)
+      :Re-attach incident to team workload;
+    endif
+  else (no)
+    :Skip row, record warning\n(Duplicate ID, invalid priority, ...);
+  endif
+repeat while (More rows?) is (yes) not (no)
+:Show number loaded and all warnings;
+stop
+@enduml

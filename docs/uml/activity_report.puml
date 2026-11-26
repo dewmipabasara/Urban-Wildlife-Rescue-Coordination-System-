@@ -1,0 +1,32 @@
+@startuml activity_report
+!include style.iuml
+title Figure 2 - Activity diagram: Report Incident (UC1) with alternate and error flows
+|Reporter|
+start
+|System|
+repeat
+  |Reporter|
+  :Enter animal type, condition, location,\nnumber of animals, danger, special\nrequirements and contact details;
+  |System|
+  :Validate every field (InputValidator, AnimalType, Condition);
+  backward:Show specific error message\n(invalid animal type / missing location /\ninvalid number or contact);
+repeat while (All fields valid?) is (no) not (yes)
+:Generate next unused incident ID (INC-nnnn);
+:Create RescueIncident (Animal subclass by AnimalFactory);
+:Calculate priority score and category\n(Critical / High / Medium / Low);
+:Save all incidents to incidents.csv;
+if (File write succeeded?) then (no)
+  :Show FileOperationException message;
+  note right: incident stays in memory\nand is saved on the next write
+  stop
+else (yes)
+endif
+:Display ID, priority and status;
+:Search suitable teams and display ranked list;
+if (Any suitable team?) then (yes)
+  :Offer to assign the best match;
+else (no)
+  :Status remains Pending Assignment;
+endif
+stop
+@enduml

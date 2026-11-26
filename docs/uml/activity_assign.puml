@@ -1,0 +1,42 @@
+@startuml activity_assign
+!include style.iuml
+title Figure 3 - Activity diagram: Assign Rescue Team (UC7, UC8) with error flows
+|Coordinator|
+start
+:Enter incident ID;
+|System|
+if (Incident exists?) then (no)
+  :Show IncidentNotFoundException;
+  stop
+endif
+:Search and display ranked suitable teams;
+|Coordinator|
+:Choose a team ID;
+|System|
+if (Team exists?) then (no)
+  :Show TeamNotFoundException;
+  stop
+elseif (Incident is Pending Assignment?) then (no)
+  :Show InvalidStatusTransitionException;
+  stop
+elseif (Team available with spare capacity?) then (no)
+  :Show TeamUnavailableException;
+  stop
+elseif (Team handles animal type and has all skills?) then (no)
+  :Show TeamNotSuitableException;
+  stop
+elseif (Team has all required equipment?) then (no)
+  :Show MissingEquipmentException;
+  stop
+endif
+:Atomically reserve a workload slot on the team;
+if (Slot still free? (another thread may have taken it)) then (no)
+  :Show TeamUnavailableException;
+  stop
+else (yes)
+endif
+:Set incident status to Assigned\n(record team and coordinator);
+:Save incidents.csv and teams.csv;
+:Confirm assignment;
+stop
+@enduml
