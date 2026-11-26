@@ -50,7 +50,8 @@ import rescue.util.InputValidator;
  *
  * <p><b>Integrity:</b> saves write to a temporary file first and then move it over the real file, so a
  * crash mid-write cannot leave a half-written CSV. Save methods are {@code synchronized} so threads
- * cannot interleave writes.</p>
+ * cannot interleave writes, and each save snapshots the data while holding that lock so the last
+ * write on disk is always the newest state.</p>
  *
  * @author RGU ID 2522837
  */
@@ -273,13 +274,17 @@ public class FileManager {
      * @throws FileOperationException if the file cannot be written
      */
     public void saveIncidents(Collection<RescueIncident> incidents) throws FileOperationException {
-        List<String> lines = new ArrayList<>();
-        lines.add(CsvUtil.join(INCIDENT_HEADER));
-        incidents.stream()
-                .sorted(Comparator.comparing(RescueIncident::getIncidentId))
-                .forEach(i -> lines.add(CsvUtil.join(incidentToFields(i))));
-        writeAtomically(dataDir.resolve(INCIDENTS_FILE), lines);
-        LOG.info("Saved " + incidents.size() + " incidents");
+        // The snapshot is taken INSIDE the write lock: otherwise a thread holding an older snapshot could write
+        // last and silently overwrite a newer file (a lost update).
+        synchronized (writeLock) {
+            List<String> lines = new ArrayList<>();
+            lines.add(CsvUtil.join(INCIDENT_HEADER));
+            incidents.stream()
+                    .sorted(Comparator.comparing(RescueIncident::getIncidentId))
+                    .forEach(i -> lines.add(CsvUtil.join(incidentToFields(i))));
+            writeAtomically(dataDir.resolve(INCIDENTS_FILE), lines);
+            LOG.info("Saved " + (lines.size() - 1) + " incidents");
+        }
     }
 
     /**
@@ -288,13 +293,15 @@ public class FileManager {
      * @throws FileOperationException if the file cannot be written
      */
     public void saveTeams(Collection<RescueTeam> teams) throws FileOperationException {
-        List<String> lines = new ArrayList<>();
-        lines.add(CsvUtil.join(TEAM_HEADER));
-        teams.stream()
-                .sorted(Comparator.comparing(RescueTeam::getTeamId))
-                .forEach(t -> lines.add(CsvUtil.join(teamToFields(t))));
-        writeAtomically(dataDir.resolve(TEAMS_FILE), lines);
-        LOG.info("Saved " + teams.size() + " teams");
+        synchronized (writeLock) { // snapshot inside the lock, as for incidents
+            List<String> lines = new ArrayList<>();
+            lines.add(CsvUtil.join(TEAM_HEADER));
+            teams.stream()
+                    .sorted(Comparator.comparing(RescueTeam::getTeamId))
+                    .forEach(t -> lines.add(CsvUtil.join(teamToFields(t))));
+            writeAtomically(dataDir.resolve(TEAMS_FILE), lines);
+            LOG.info("Saved " + (lines.size() - 1) + " teams");
+        }
     }
 
     /**
