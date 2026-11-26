@@ -1,0 +1,7 @@
+teamId,members,animalCategories,skills,equipment,status,maxIncidents
+T01,Fiona MacLeod:Leader|Ravi Singh:Handler,BIRD,TRAUMA_FIRST_AID|NEONATAL_CARE,Net|Animal carrier|Bird carrier,ASSIGNED,2
+T02,Callum Reid:Leader|Priya Nair:Climber|Bruce Hall:Driver,BIRD|MAMMAL,CLIMBING|TRAUMA_FIRST_AID|ENTRAPMENT_RELEASE,Ladder|Climbing equipment|Harness|Net|Animal carrier,AVAILABLE,1
+T03,Hamish Gordon:Leader|Elena Petrova:Handler,REPTILE|AMPHIBIAN,SPECIALIST_HANDLING|WATER_RESCUE|TRAUMA_FIRST_AID,Snake tongs|Water waders|Animal carrier|Heavy gloves|Net,AVAILABLE,2
+T04,Aisha Khan:Leader|Tom Baxter:Driver|Lena Ross:Vet nurse,MAMMAL,TRAUMA_FIRST_AID|ENTRAPMENT_RELEASE|NEONATAL_CARE|ROAD_RECOVERY,Animal carrier|Catch pole|Heavy gloves,ASSIGNED,3
+T05,Ewan Mackie:Leader|Sophie Chen:Diver,BIRD|MAMMAL|AMPHIBIAN,WATER_RESCUE|ENTRAPMENT_RELEASE,Water waders|Boat|Net|Animal carrier,UNAVAILABLE,2
+T06,Greg Allan:Leader|Mei Lin:Handler,BIRD|MAMMAL,TRAUMA_FIRST_AID|ROAD_RECOVERY,Net|Animal carrier|Catch pole,AVAILABLE,2

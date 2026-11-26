@@ -1,0 +1,14 @@
+incidentId,reportedAt,animalType,species,condition,location,animalCount,immediateDanger,specialRequirements,reporterName,reporterContact,priorityScore,priority,status,assignedTeamId,assignedBy,completedAt
+INC-0001,2026-11-02T08:10:00,BIRD,Pigeon,INJURED,"Union Street near Bon Accord Centre, Aberdeen",1,No,,Elaine Brown,elaine.brown@example.com,47,MEDIUM,COMPLETED,T01,Morag Duncan,2026-11-02T10:05:00
+INC-0002,2026-11-03T14:30:00,MAMMAL,Red fox,TRAPPED,"Construction site, Holburn Street, Aberdeen",1,Yes,Heavy gloves,Callum Fraser,07700 900123,76,CRITICAL,COMPLETED,T04,Morag Duncan,2026-11-03T16:20:00
+INC-0003,2026-11-05T07:45:00,REPTILE,Corn snake,DISPLACED,"Garden shed, Cults, Aberdeen",1,No,,Priya Shah,priya.shah@example.com,20,LOW,COMPLETED,T03,Morag Duncan,2026-11-05T09:30:00
+INC-0004,2026-11-10T17:20:00,BIRD,Mute swan,INJURED,River Don bank near Persley Bridge,1,Yes,Net,Donald Ross,07700 900456,89,CRITICAL,IN_PROGRESS,T01,Morag Duncan,
+INC-0005,2026-11-12T09:05:00,MAMMAL,Hedgehog,ABANDONED,"Seaton Park, Aberdeen",4,No,,Park ranger (staff),ranger.office@example.com,35,MEDIUM,ASSIGNED,T04,Morag Duncan,
+INC-0006,2026-11-18T12:40:00,BIRD,Peregrine falcon,TRAPPED,"Chimney stack, Rosemount Place, Aberdeen",1,No,Climbing equipment|Ladder,Ian Murray,07700 900789,45,MEDIUM,PENDING_ASSIGNMENT,,,
+INC-0007,2026-11-20T06:55:00,MAMMAL,Roe deer,INJURED,"A90 dual carriageway, Bridge of Don",1,Yes,Animal carrier|Catch pole,Police Scotland (staff),control.room@example.com,91,CRITICAL,PENDING_ASSIGNMENT,,,
+INC-0008,2026-11-21T19:30:00,REPTILE,Royal python (escaped pet),DISPLACED,"Rubislaw Terrace Lane, Aberdeen",1,Yes,,Sarah Whyte,sarah.whyte@example.com,50,HIGH,PENDING_ASSIGNMENT,,,
+INC-0009,2026-11-22T11:15:00,AMPHIBIAN,Common frog,TRAPPED,"Blocked drain, Mannofield, Aberdeen",6,No,Net,Alasdair Gray,07700 900321,57,HIGH,PENDING_ASSIGNMENT,,,
+INC-0010,2026-11-23T08:00:00,BIRD,Herring gull chicks,ABANDONED,"Roof of Marischal College, Broad Street",3,No,,Facilities desk (staff),facilities@example.com,41,MEDIUM,PENDING_ASSIGNMENT,,,
+INC-0011,2026-11-24T16:45:00,MAMMAL,Fox cub,INJURED,"Great Western Road, Aberdeen",2,No,,Jamie Lowe,07700 900654,61,HIGH,PENDING_ASSIGNMENT,,,
+INC-0012,2026-11-24T18:20:00,BIRD,Tawny owl,DISPLACED,"Duthie Park, Aberdeen",1,No,,Helen Cruickshank,helen.c@example.com,22,LOW,PENDING_ASSIGNMENT,,,
+INC-0013,2026-11-04T10:00:00,BIRD,Carrion crow,DISPLACED,"Garthdee Road, Aberdeen",1,No,,Neil Anderson,07700 900987,34,MEDIUM,CANCELLED,,,
