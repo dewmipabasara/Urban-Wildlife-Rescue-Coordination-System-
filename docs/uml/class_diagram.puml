@@ -1,6 +1,6 @@
 @startuml class_diagram
 !include style.iuml
-title Figure 9 - Class diagram: Urban Wildlife Rescue Coordination System
+title Figure 6 - Class diagram: Urban Wildlife Rescue Coordination System
 skinparam classAttributeIconSize 0
 set separator none
 left to right direction

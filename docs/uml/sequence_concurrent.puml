@@ -1,6 +1,6 @@
 @startuml sequence_concurrent
 !include style.iuml
-title Figure 8 - Sequence diagram: concurrent processing of pending incidents (UC11)
+title Figure 9 - Sequence diagram: concurrent processing of pending incidents (UC11)
 skinparam sequenceMessageAlign left
 actor "Rescue\nCoordinator" as Co
 participant ":ConsoleUI" as UI

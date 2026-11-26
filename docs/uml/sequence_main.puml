@@ -1,6 +1,6 @@
 @startuml sequence_main
 !include style.iuml
-title Figure 6 - Sequence diagram: Report Incident > Assess Priority > Find Suitable Team > Assign Team
+title Figure 7 - Sequence diagram: Report Incident > Assess Priority > Find Suitable Team > Assign Team
 skinparam sequenceMessageAlign left
 autonumber "<b>0"
 actor "Rescue\nCoordinator" as Co

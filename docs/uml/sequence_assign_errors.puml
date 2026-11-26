@@ -1,6 +1,6 @@
 @startuml sequence_assign_errors
 !include style.iuml
-title Figure 7 - Sequence diagram: Assign Rescue Team with exception flows
+title Figure 8 - Sequence diagram: Assign Rescue Team with exception flows
 skinparam sequenceMessageAlign left
 actor "Rescue\nCoordinator" as Co
 participant ":ConsoleUI" as UI
