@@ -26,7 +26,7 @@ import rescue.util.AppLogger;
  *
  * @author RGU ID 2522837
  */
-public final class Main {
+public final class 2Main {
 
     private static final String DEFAULT_COORDINATOR = "Morag Duncan";
 
